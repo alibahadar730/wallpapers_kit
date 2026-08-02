@@ -1,0 +1,39 @@
+name: wallpapers_kit
+description: "A drop-in wallpaper gallery toolkit for Flutter: grid, category, full-screen viewer, favorites, set-as-wallpaper and download — all styled from your app's own ThemeData so it automatically follows your light/dark theme."
+version: 0.1.0
+homepage: https://github.com/alibahadar730/wallpapers_kit
+repository: https://github.com/alibahadar730/wallpapers_kit
+# TODO: fill in once you have an issue tracker (e.g. the GitHub repo's /issues page).
+# Not required to publish — only affects the pub.dev score.
+issue_tracker:
+topics:
+  - wallpaper
+  - theming
+  - gallery
+  - image
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.4.1
+  wallpaper_manager_plus: ^2.0.4
+  gal: ^2.3.2
+  permission_handler: ^12.0.3
+  device_info_plus: ^12.4.0
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
