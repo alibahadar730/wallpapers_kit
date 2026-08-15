@@ -40,6 +40,20 @@ class WallpaperGridView extends StatefulWidget {
   final Future<bool> Function()? onBeforeSetWallpaper;
   final Future<bool> Function()? onBeforeDownload;
 
+  /// Forwarded to [WallpaperViewer] — called whenever the user swipes to a
+  /// different wallpaper inside the viewer this grid opens. Useful for
+  /// per-swipe analytics or ad triggers (e.g. a counted interstitial).
+  final void Function(int index)? onPageChanged;
+
+  /// If set together with [onScrollMilestone], fires that callback every
+  /// time the user has scrolled roughly this many further wallpaper tiles
+  /// past (in either direction, cumulative) since the last firing — e.g.
+  /// `scrollMilestoneWallpaperCount: 30` fires once per ~30 tiles scrolled.
+  /// Useful for a scroll-based interstitial ad cadence. `null` (the
+  /// default) disables this entirely at no cost.
+  final int? scrollMilestoneWallpaperCount;
+  final VoidCallback? onScrollMilestone;
+
   final Widget Function(BuildContext context)? emptyBuilder;
 
   const WallpaperGridView({
@@ -53,6 +67,9 @@ class WallpaperGridView extends StatefulWidget {
     this.pageSize = _defaultPageSize,
     this.onBeforeSetWallpaper,
     this.onBeforeDownload,
+    this.onPageChanged,
+    this.scrollMilestoneWallpaperCount,
+    this.onScrollMilestone,
     this.emptyBuilder,
   });
 
@@ -63,6 +80,13 @@ class WallpaperGridView extends StatefulWidget {
 class _WallpaperGridViewState extends State<WallpaperGridView> {
   final ScrollController _scrollController = ScrollController();
   late int _visibleCount = widget.pageSize;
+
+  // Row height (tile + spacing) in px and column count, refreshed every
+  // build — used to convert scroll distance into an approximate wallpaper
+  // count for [WallpaperGridView.onScrollMilestone].
+  double _rowExtent = 0;
+  int _crossAxisCount = 1;
+  double _scrollPixelsAtLastMilestone = 0;
 
   @override
   void initState() {
@@ -86,13 +110,25 @@ class _WallpaperGridViewState extends State<WallpaperGridView> {
   }
 
   void _onScroll() {
-    if (_visibleCount >= widget.wallpapers.length) return;
     final pixels = _scrollController.position.pixels;
-    if (pixels >= _scrollController.position.maxScrollExtent - 200) {
+
+    if (_visibleCount < widget.wallpapers.length &&
+        pixels >= _scrollController.position.maxScrollExtent - 200) {
       setState(() {
         _visibleCount = (_visibleCount + widget.pageSize)
             .clamp(0, widget.wallpapers.length);
       });
+    }
+
+    final milestone = widget.scrollMilestoneWallpaperCount;
+    final onMilestone = widget.onScrollMilestone;
+    if (milestone != null && onMilestone != null && _rowExtent > 0) {
+      final scrolledPixels = (pixels - _scrollPixelsAtLastMilestone).abs();
+      final wallpapersScrolled = (scrolledPixels / _rowExtent) * _crossAxisCount;
+      if (wallpapersScrolled >= milestone) {
+        _scrollPixelsAtLastMilestone = pixels;
+        onMilestone();
+      }
     }
   }
 
@@ -111,6 +147,7 @@ class _WallpaperGridViewState extends State<WallpaperGridView> {
           style: widget.style,
           onBeforeSetWallpaper: widget.onBeforeSetWallpaper,
           onBeforeDownload: widget.onBeforeDownload,
+          onPageChanged: widget.onPageChanged,
         ),
       ),
     ).then((_) => widget.onReturnFromViewer?.call());
@@ -120,6 +157,17 @@ class _WallpaperGridViewState extends State<WallpaperGridView> {
   Widget build(BuildContext context) {
     final resolved = widget.style.resolve(context);
     final visible = widget.wallpapers.take(_visibleCount).toList();
+
+    if (widget.scrollMilestoneWallpaperCount != null) {
+      const horizontalPadding = 24.0; // matches SliverPadding below (12 left + 12 right)
+      _crossAxisCount = resolved.gridCrossAxisCount;
+      final screenWidth = MediaQuery.sizeOf(context).width;
+      final tileWidth = (screenWidth -
+              horizontalPadding -
+              resolved.gridSpacing * (_crossAxisCount - 1)) /
+          _crossAxisCount;
+      _rowExtent = tileWidth / resolved.gridChildAspectRatio + resolved.gridSpacing;
+    }
 
     return ColoredBox(
       color: resolved.gridBackgroundColor,

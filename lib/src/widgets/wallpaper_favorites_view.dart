@@ -18,6 +18,9 @@ class WallpaperFavoritesView extends StatefulWidget {
   final Widget Function(BuildContext context)? emptyBuilder;
   final Future<bool> Function()? onBeforeSetWallpaper;
   final Future<bool> Function()? onBeforeDownload;
+  final void Function(int index)? onPageChanged;
+  final int? scrollMilestoneWallpaperCount;
+  final VoidCallback? onScrollMilestone;
 
   const WallpaperFavoritesView({
     super.key,
@@ -27,6 +30,9 @@ class WallpaperFavoritesView extends StatefulWidget {
     this.emptyBuilder,
     this.onBeforeSetWallpaper,
     this.onBeforeDownload,
+    this.onPageChanged,
+    this.scrollMilestoneWallpaperCount,
+    this.onScrollMilestone,
   });
 
   @override
@@ -62,6 +68,9 @@ class _WallpaperFavoritesViewState extends State<WallpaperFavoritesView> {
       onReturnFromViewer: _loadFavorites,
       onBeforeSetWallpaper: widget.onBeforeSetWallpaper,
       onBeforeDownload: widget.onBeforeDownload,
+      onPageChanged: widget.onPageChanged,
+      scrollMilestoneWallpaperCount: widget.scrollMilestoneWallpaperCount,
+      onScrollMilestone: widget.onScrollMilestone,
       emptyBuilder: widget.emptyBuilder ??
           (context) => const Padding(
                 padding: EdgeInsets.all(24),

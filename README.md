@@ -33,7 +33,7 @@ dependencies:
 
 ```kotlin
 android {
-    compileSdk = maxOf(flutter.compileSdkVersion, 37)
+    compileSdk = flutter.compileSdkVersion
 }
 ```
 
