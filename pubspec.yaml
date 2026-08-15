@@ -1,6 +1,6 @@
 name: wallpapers_kit
 description: "A Flutter wallpaper gallery toolkit: grid, category strip, full-screen viewer, favorites, set-as-wallpaper and download — themed to auto-match your app's light/dark mode."
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/alibahadar730/wallpapers_kit
 repository: https://github.com/alibahadar730/wallpapers_kit
 # TODO: fill in once you have an issue tracker (e.g. the GitHub repo's /issues page).
