@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.alibahadar.wallpapers_kit_example"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler 13.0.0 requires compileSdk 37; Flutter's own default
+    // (flutter.compileSdkVersion) can lag behind that, so force the floor.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
